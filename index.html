@@ -505,7 +505,7 @@ $('recadd').onclick=()=>{const m=live('materials')[0];if(!m)return err('prod','P
 $('recs').oninput=e=>{const r=S.rec[e.target.closest('.rec').dataset.i];r[e.target.tagName==='SELECT'?'m':'q']=e.target.value;rc()};$('recs').onclick=e=>{if(e.target.tagName==='BUTTON'){S.rec.splice(e.target.closest('.rec').dataset.i,1);recs()}};
 $('py').oninput=$('pp').oninput=rc;$('pu').onchange=()=>{$('pdl').hidden=$('pu').value!=='unidad';$('pyu').textContent=units($('pu').value,2);rc()};
 const was=(m,o)=>{const a=mcost(m),b=o.c/o.q;return a&&b>a*1.02?{was:m.was||a}:m?.was&&b<=m.was?{was:0}:{}};
-async function store(k,d,o,id=S.edit){const b=$('d'+d).querySelector('.main');b.disabled=true;let r=id||uid();try{if(id)await db.doc(k+'/'+id).update(o);else await db.doc(k+'/'+r).set({...o,on:true,o:Date.now()});const L=C[k],x=L.find(y=>y.id===r);if(x)Object.assign(x,o);else L.push({id:r,...o,on:true});if($('d'+d).open)$('d'+d).close();toast('Guardado')}catch{r='';err(d,'No se pudo guardar. Probá de nuevo.')}b.disabled=false;render();return r}
+async function store(k,d,o,id=S.edit){const b=$('d'+d).querySelector('.main');b.disabled=true;let r=id||uid();try{if(id&&k==='products'&&id.startsWith('carta-')){const{id:_,...v}=byId(k,id);await db.doc(k+'/'+id).set({...v,...o})}else if(id)await db.doc(k+'/'+id).update(o);else await db.doc(k+'/'+r).set({...o,on:true,o:Date.now()});const L=C[k],x=L.find(y=>y.id===r);if(x)Object.assign(x,o);else L.push({id:r,...o,on:true});if($('d'+d).open)$('d'+d).close();toast('Guardado')}catch{r='';err(d,'No se pudo guardar. Probá de nuevo.')}b.disabled=false;render();return r}
 const dup=(k,n)=>live(k).some(x=>x.id!==S.edit&&norm(x.n)===norm(n));
 $('fprod').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim(),p=parse($('pp').value,true),y=$('py').value.trim()?parse($('py').value):1;if(!n||!(p>0))return err('prod','Poné un nombre y un precio mayor a cero.');if(dup('products',n))return err('prod','Ese producto ya está cargado.');if(!(y>0)||S.rec.some(r=>isNaN(qty(r.q,byId('materials',r.m)?.u))))return err('prod','Revisá las cantidades de la receta.');store('products','prod',{n,p,u:$('pu').value,y,r:recVal(),f:S.foto,d:$('pu').value==='unidad'?parse($('pd').value,true)||0:0})};
 $('fmat').onsubmit=e=>{e.preventDefault();const n=$('mn').value.trim(),q=parse($('mq').value),c=parse($('mc').value,true);if(!n||!(q>0)||!(c>0))return err('mat','Completá nombre, cuánto trae y cuánto cuesta.');const m0=byId('materials',S.edit);store('materials','mat',{n,b:$('mb').value.trim(),q,u:$('mu').value,c,...(m0&&m0.u===$('mu').value?was(m0,{q,c}):{})})};
@@ -610,6 +610,11 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t
 function tick(){const n=now();if(n===today)return;const was=today;today=n;if(S.sel===was&&!S.fix){to(n);toast('Arrancó un nuevo día')}else render()}
 setInterval(tick,1000);addEventListener('visibilitychange',()=>{if(document.hidden)flush();else tick()});addEventListener('focus',tick);
 
+// ---- la carta viene de fábrica: si la base no tiene productos se usa esa, y la guarda quien puede editar precios
+let guardada=false;
+function deFabrica(servidor){const L=window.DIBUJOS.lista.filter(x=>x.p).map((x,i)=>({id:'carta-'+norm(x.n).replace(/½/g,'medio').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),n:x.n,p:x.p,u:x.u,g:x.g,d:x.d,y:1,r:[],f:'',on:true,o:i+1}));
+  C.products=L;if(servidor&&YO.rol==='todo'&&!guardada){guardada=true;L.forEach(({id,...o})=>db.doc('products/'+id).set(o))}}
+
 // ---- conexión
 const check=()=>{if(ok()){clearTimeout(wait);if(!Object.keys(pend).length||$('msg').textContent.startsWith('Cargando'))say('')}render()};
 const slow=()=>{clearTimeout(wait);wait=setTimeout(()=>say('Está tardando en conectar. Revisá internet, sigo intentando.'),10000)};
@@ -626,7 +631,7 @@ async function start(h){
   const use=n=>window.claude?.use?.(n)??Promise.resolve(null);
   use('sample').then(x=>ai=x).catch(()=>{});use('dictation').then(x=>{dict=x;mics()}).catch(()=>{});use('tts').then(x=>{voice=x;$('ttsl').hidden=!x}).catch(()=>{});
   db=await use('db');if(!db)return say('Para guardar tus datos, volvé a entrar.');slow();
-  for(const k in C)(k==='orders'?db.collection(k).where('st','==','p'):k==='debts'||k==='config'?db.collection(k):db.collection(k).orderBy('o')).limit(1000).onSnapshot(s=>{C[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)ready[k]=1;if(k==='materials')watch();check()},dead);
+  for(const k in C)(k==='orders'?db.collection(k).where('st','==','p'):k==='debts'||k==='config'?db.collection(k):db.collection(k).orderBy('o')).limit(1000).onSnapshot(s=>{C[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(k==='products'&&!C[k].length)deFabrica(s.metadata.servidor);if(!s.metadata.fromCache)ready[k]=1;if(k==='materials')watch();check()},dead);
   watch();if(Object.keys(pend).length)timer=setTimeout(flush,1500)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,pend,today,dlg:document.querySelector('dialog[open]')?.id,bk:$('bk').innerHTML,f:[...document.querySelectorAll('dialog[open] [id],#say')].filter(e=>/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&e.type!=='checkbox').map(e=>[e.id,e.value])}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);

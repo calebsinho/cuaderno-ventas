@@ -13,7 +13,7 @@ export function conectar(cfg,{alUsuario,alError}){
   const q=(c,f)=>({where:(...a)=>q(c,[...f,where(...a)]),orderBy:(...a)=>q(c,[...f,orderBy(...a)]),limit:n=>q(c,[...f,limit(n)]),
     onSnapshot:(ok,mal)=>onSnapshot(query(collection(fs,c),...f),{includeMetadataChanges:true},s=>{
       // Los datos guardados en el celu sirven: cada anotación se guarda por separado y nunca pisa a otra.
-      ok({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:{fromCache:s.metadata.fromCache&&s.empty&&navigator.onLine}})},mal)});
+      ok({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:{fromCache:s.metadata.fromCache&&s.empty&&navigator.onLine,servidor:!s.metadata.fromCache}})},mal)});
   onAuthStateChanged(auth,u=>alUsuario(u&&u.email.endsWith(DOM)?u.email.slice(0,-DOM.length):u?u.email:null));
   return{db:{doc:ref,collection:c=>q(c,[])},entrar:(u,c)=>signInWithEmailAndPassword(auth,u.includes('@')?u:u+DOM,c),salir:()=>signOut(auth)};
 }
