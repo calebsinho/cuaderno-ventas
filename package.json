@@ -1,1 +1,1 @@
-{"name":"cuaderno-ventas","private":true,"scripts":{"build":"esbuild src/nube.js --bundle --minify --format=iife --global-name=Nube --outfile=vendor/nube.js"},"devDependencies":{"esbuild":"^0.25.0","firebase":"^13.5.1"}}
+{"name":"cuaderno-ventas","private":true,"scripts":{"build":"esbuild src/nube.js --bundle --minify --format=iife --global-name=Nube --outfile=vendor/nube.js && esbuild src/qr.js --bundle --minify --format=iife --global-name=QR --outfile=vendor/qr.js"},"devDependencies":{"esbuild":"^0.25.0","firebase":"^13.5.1","jsqr":"^1.4.0","qrcode-generator":"^2.0.4"}}
