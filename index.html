@@ -123,7 +123,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;align-content:cen
 <section id="productos" hidden>
   <div class="row sp"><h2>Productos y precios</h2><button class="main" data-new="prod">Agregar producto</button></div>
   <p class="soft">Si cambiás un precio, las ventas ya anotadas conservan el que tenían.</p><div id="ups"></div><button data-cat id="catb" style="justify-self:start">Cargar los productos de la carta</button><div id="prods"></div>
-  <div style="border-top:1px solid var(--line);padding-top:20px"><h2>QR para cobrar</h2><p class="soft" id="qrs" style="margin-block:6px 12px"></p><div class="row"><button data-new="cob" id="qrc"></button><button data-verqr id="qrv">Ver el QR</button></div></div>
+  <div style="border-top:1px solid var(--line);padding-top:20px"><h2>QR para cobrar</h2><p class="soft" id="qrs" style="margin-block:6px 12px"></p><div class="row"><button data-new="cob" id="qrc"></button><button data-verqr id="qrv">Ver el QR</button><button id="qrp">Cartel para imprimir</button></div></div>
   <div style="border-top:1px solid var(--line);padding-top:20px"><h2>Copia de seguridad</h2><p class="soft" style="margin-block:6px 12px">Baja todo a un archivo. Hacela una vez por semana y guardala en Drive.</p><div class="row"><button class="main" id="bk1">Bajar copia</button><button id="bk2">Recuperar una copia</button><input type="file" id="bkf" accept=".json,application/json" hidden></div><p class="soft" id="bkm" role="status" style="margin-top:8px"></p></div>
 </section>
 <div id="sfoot"><button id="help">¿Cómo se usa?</button><button id="more">Más opciones</button></div>
@@ -484,6 +484,7 @@ $('fcnt').onsubmit=e=>{e.preventDefault();const m=byId('materials',S.edit),q=qty
 const cobro=()=>{const c=byId('config','cobro');return c?.qr||c?.a?c:null};let qrn='';
 function verQR(){const c=cobro();if(!c)return;const t=S.tab==='vender'&&S.cart.length?S.cart.reduce((a,x)=>a+x.q*px(x),0)-S.sg:0;$('qm').textContent=t>0?$$(t):'';$('qd').innerHTML=window.QR.dibujar(c.qr||new URL('cobrar.html',location.href.split('#')[0]).href+'#'+new URLSearchParams({a:c.a,...(c.t?{n:c.t}:{}),...(t>0?{m:Math.round(t)}:{})}));$('qi').innerHTML=(c.qr?'Escanealo con la app del banco o billetera<br>':'<b>Escanealo con la cámara del celu</b><br>')+(c.t?`A nombre de <b>${esc(c.t)}</b>`:'')+(c.a?`<br>Alias: <b>${esc(c.a)}</b>`:'');$('dqr').showModal()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-verqr]'))verQR()});
+$('qrp').onclick=()=>{const c=cobro()||{};location.href='cartel.html#'+new URLSearchParams({...(c.a?{a:c.a}:{}),...(c.t?{n:c.t}:{}),...(c.qr?{q:c.qr}:{})})};
 $('qfx').onclick=()=>{qrn='';$('qfv').innerHTML='';$('qfm').textContent='Listo, se va a usar el alias.';$('qfx').hidden=true};
 $('qfb').onclick=()=>$('qff').click();
 $('qff').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('qfm');err('cob','');m.textContent='Leyendo…';let t='';
