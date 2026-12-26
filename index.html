@@ -44,7 +44,7 @@ main{padding-block:22px 130px}main>section{display:grid;gap:20px;animation:in .3
 #past{margin-top:8px;font-weight:600}
 </style>
 <header><div id="hv" aria-hidden="true"></div><div class="w">
-  <div class="row sp nw"><h1>Cuaderno de ventas</h1><div class="row nw" style="flex:none"><button id="ask">Preguntar</button><button id="mode"></button></div></div>
+  <div class="row sp nw"><h1>Cuaderno<i style="font-style:normal"> de ventas</i></h1><div class="row nw" style="flex:none"><button id="ask">Preguntar</button><button id="mode"></button></div></div>
   <div class="row sp" style="margin-top:8px"><p id="date"></p><div class="row nw" id="dnav"><button id="prev" aria-label="Día anterior">←</button><button id="today">Hoy</button><button id="next" aria-label="Día siguiente">→</button></div></div>
   <p id="total" class="num">$ 0</p><p id="sub"></p><p id="past" hidden>Ojo: estás anotando en otro día, no en hoy.</p>
 </div></header>
@@ -70,7 +70,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;align-content:cen
 <section id="vender">
   <div><form class="say" id="sayf"><input id="say" autocomplete="off" aria-label="Decí o escribí la venta" placeholder="2 docenas de medialunas a María"><button type="button" class="mic" data-for="say" aria-label="Hablar" hidden></button><button class="main">Listo</button></form><p class="soft" id="sayh" style="margin-top:6px">Tocá los productos, o escribí o decí la venta. También entiende "compré 25 kilos de harina por 30000".</p><button hidden id="sayai"></button></div>
   <div id="alerts"></div>
-  <div id="noprod" class="empty" hidden><h3>Empecemos por lo que vendés</h3><p>Cargá un producto con su precio y ya podés anotar ventas.</p><button class="main" data-new="prod">Cargar mi primer producto</button></div>
+  <div id="noprod" class="empty" hidden><h3>Empecemos por lo que vendés</h3><p>Cargá un producto con su precio y ya podés anotar ventas.</p><button class="main" data-cat>Elegir de la lista de panadería</button><button data-new="prod" style="background:var(--bg)">Cargar otro producto</button></div>
   <input id="find" placeholder="Buscar producto" aria-label="Buscar producto" hidden>
   <h2 id="ask1">¿Qué se lleva?</h2>
   <div id="tiles"></div>
@@ -121,7 +121,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;align-content:cen
 
 <section id="productos" hidden>
   <div class="row sp"><h2>Productos y precios</h2><button class="main" data-new="prod">Agregar producto</button></div>
-  <p class="soft">Si cambiás un precio, las ventas ya anotadas conservan el que tenían.</p><div id="ups"></div><div id="prods"></div>
+  <p class="soft">Si cambiás un precio, las ventas ya anotadas conservan el que tenían.</p><div id="ups"></div><button data-cat id="catb" style="justify-self:start">Elegir de la lista de panadería</button><div id="prods"></div>
   <div style="border-top:1px solid var(--line);padding-top:20px"><h2>Copia de seguridad</h2><p class="soft" style="margin-block:6px 12px">Baja todo a un archivo. Hacela una vez por semana y guardala en Drive.</p><div class="row"><button class="main" id="bk1">Bajar copia</button><button id="bk2">Recuperar una copia</button><input type="file" id="bkf" accept=".json,application/json" hidden></div><p class="soft" id="bkm" role="status" style="margin-top:8px"></p></div>
 </section>
 <div id="sfoot"><button id="help">¿Cómo se usa?</button><button id="more">Más opciones</button></div>
@@ -142,8 +142,10 @@ nav em{position:absolute;top:3px;left:calc(50% + 8px);min-width:20px;height:20px
 .simple #sayf .mic{order:-1;width:100%;min-height:76px;display:flex;gap:12px;justify-content:center;align-items:center;font-size:21px}.simple #sayf .mic:not([hidden])::before{content:'Decir la venta';order:2}.simple #sayf .mic.on::before{content:'Te escucho…'}.simple #sayf{flex-wrap:wrap}.simple #sayf input{flex:1;width:auto}
 .simple #total{font-size:44px}.simple header{padding-bottom:14px}.simple #bar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}.simple main{padding-bottom:100px}
 .simple #tiles{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.simple .tile{min-height:112px;font-size:18px}.simple .tile b{font-size:clamp(17px,5.3vw,21px);overflow-wrap:break-word}.simple #cart{font-size:19px}.simple .step button{width:54px;min-height:54px}.simple .step input{min-height:54px;font-size:20px}.simple .pay button{min-height:58px;font-size:18px}.simple #sell{min-height:70px!important;font-size:22px!important}.simple #sales{font-size:18px}
-#ask1,#sfoot,.back{display:none}#pfv{width:64px;height:64px;object-fit:cover;border-radius:12px}
-.tile img{width:calc(100% + 24px);margin:-12px -12px 10px;aspect-ratio:4/3;object-fit:cover;border-radius:12px 12px 0 0;display:block}
+#ask1,#sfoot,.back{display:none}#pfv{display:block;width:96px}#pfv img,#pfv svg,.mini img,.mini svg{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}.mini{display:block;width:72px;flex:none}
+@media(max-width:560px){#clist.f{grid-template-columns:1fr;gap:8px}#clist.f .cat{grid-template-columns:104px minmax(0,1fr);align-items:center}#clist.f .cat .dib{height:100%;min-height:84px}#clist.f .cat>div{grid-template-columns:1fr 1.1fr}#clist.f .cat{grid-template-columns:84px minmax(0,1fr)}#clist.f input,#clist.f select{padding-inline:8px}#fcat .main{padding-inline:8px}#clist.f .cat b{grid-column:1/-1}#prods .it{flex-wrap:wrap}#prods .it>span:nth-child(2){flex:1 1 170px!important}#prods .it>.row{width:100%}#prods .it>.row button{flex:1}header h1{font-size:15px!important}header h1 i{display:none}#ask,#mode{padding-inline:12px}}
+#clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-block:16px}.cat{background:var(--field);border-radius:14px;overflow:hidden;display:grid}.cat .dib{display:block;width:100%}.cat>div{padding:8px 10px 12px;display:grid;gap:6px}.cat b{line-height:1.2}.cat input,.cat select{min-height:44px;font-size:17px}.cat.si{box-shadow:0 0 0 3px var(--btn)}#dcat{width:min(760px,calc(100vw - 16px))}#cfoot{position:sticky;bottom:-20px;background:var(--bg);margin:0 -20px -20px;padding:12px 20px 18px;border-top:1px solid var(--line)}#cfoot .main{flex:1;min-height:56px;font-size:18px}
+.tile img,.tile .dib{width:calc(100% + 24px);margin:-12px -12px 10px;aspect-ratio:16/10;object-fit:cover;border-radius:12px 12px 0 0;display:block}
 .kg{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kg button{background:var(--bg);padding:0 14px}.kg label{display:flex;gap:6px;align-items:center;flex:1;min-width:150px}.kg label{white-space:nowrap}.kg input{min-width:0}
 .guia{padding-left:1.3em;font-size:21px;line-height:1.35;display:grid;gap:14px;margin-block:18px}.guia li::marker{font-weight:800;color:var(--red)}#dguia p{font-size:18px}
 .simple{font-size:19px}.simple header h1,.simple #mode,.simple #sayf input,.simple #sayf .main,.simple #again,.simple #who,.simple.paying header,.simple.paying #sayf,.simple.paying #tiles,.simple.paying #ask1,.simple.paying #vd,.simple.paying #sfoot,.simple:not(.paying) #cart{display:none!important}
@@ -172,7 +174,7 @@ dialog form{display:grid;gap:14px}.g2{display:grid;grid-template-columns:1fr 1fr
 <dialog id="dprod"><form id="fprod"><h2 id="tprod"></h2>
   <label>Nombre<input id="pn" maxlength="60" autocomplete="off" placeholder="Medialunas"></label>
   <div class="g2"><label>Precio<input id="pp" inputmode="decimal" autocomplete="off" placeholder="6000"></label><label>Se vende por<select id="pu"><option>unidad</option><option>docena</option><option>kg</option><option>paquete</option></select></label></div>
-  <div class="row"><img id="pfv" alt="" hidden><button type="button" id="pfb">Poner foto</button><button type="button" id="pfx" hidden>Sacar foto</button><input type="file" id="pff" accept="image/*" hidden></div>
+  <div class="row"><span id="pfv"></span><button type="button" id="pfb">Poner foto</button><button type="button" id="pfx" hidden>Sacar foto</button><input type="file" id="pff" accept="image/*" hidden></div>
   <details id="recd"><summary>Con qué se hace (opcional)</summary><div style="display:grid;gap:10px"><label class="row nw">Con esto me salen<input id="py" inputmode="decimal" autocomplete="off" style="width:80px" placeholder="1"><span id="pyu"></span></label><div id="recs" style="display:grid;gap:8px"></div><p class="soft">Podés poner "500 g" o "0,5".</p><button type="button" id="recadd">Sumar materia prima</button><p id="reccost"></p></div></details>
   <p class="err" role="alert"></p><div class="row"><button class="main">Guardar</button><button type="button" data-x>Cancelar</button></div></form></dialog>
 <dialog id="dmat"><form id="fmat"><h2 id="tmat"></h2>
@@ -201,6 +203,7 @@ dialog form{display:grid;gap:14px}.g2{display:grid;grid-template-columns:1fr 1fr
   <div class="g2" id="osg"><label>Seña (opcional)<input id="os" inputmode="decimal" autocomplete="off" placeholder="0"></label><label>Con qué la pagó<select id="om"><option value="e">Efectivo</option><option value="t">Transferencia</option><option value="deb">Posnet débito</option><option value="cre">Posnet crédito</option><option value="qr">Posnet QR</option></select></label></div>
   <label>Detalle (opcional)<textarea id="ot" rows="2" maxlength="300" placeholder="Torta con dulce de leche, dice Feliz cumple"></textarea></label><p class="err" role="alert"></p><div class="row"><button class="main">Guardar</button><button type="button" data-x>Cancelar</button></div></form></dialog>
 <dialog id="dturn"><form id="fturn"><h2>Cambio de turno</h2><p id="ttxt"></p><label>¿Cuánta plata hay en la caja?<input id="tc" inputmode="decimal" autocomplete="off" placeholder="0"></label><p class="soft">Quien sigue arranca con ese monto.</p><p class="err" role="alert"></p><div class="row"><button class="main">Cerrar mi turno</button><button type="button" data-x>Cancelar</button></div></form></dialog>
+<dialog id="dcat"><form id="fcat"><h2>¿Qué venden?</h2><p>Escribí el precio de lo que venden. Lo que dejes vacío no se carga.</p><div id="clist" class="f"></div><div id="cfoot"><p class="err" role="alert"></p><div class="row nw"><button class="main">Cargar</button><button type="button" data-x>Cerrar</button></div></div></form></dialog>
 <dialog id="dguia"><h2>Anotar una venta es así</h2><ol class="guia"><li><b>Tocá la foto</b> de lo que se lleva. Si lleva dos, tocá dos veces.</li><li>Tocá el botón negro <b>Cobrar</b>, abajo.</li><li>Elegí <b>cómo paga</b> y tocá <b>Listo</b>.</li></ol><p>Si te equivocás no pasa nada: tocá <b>Me equivoqué</b> y se borra.</p><button class="main" data-x style="width:100%;min-height:64px;font-size:21px;margin-top:18px">Entendido</button></dialog>
 <dialog id="drest"><form id="frest"><h2>Recuperar copia</h2><p id="rtxt"></p><p class="err" role="alert"></p><div class="row"><button class="main">Recuperar</button><button type="button" data-x>Cancelar</button></div></form></dialog>
 <dialog id="dtxt"><h2 id="xt"></h2><textarea id="xa" rows="12" style="margin-block:14px" aria-label="Texto"></textarea><div class="row"><button class="main" id="xc">Copiar</button><a id="xw" target="_blank" rel="noopener" class="wa">Mandar por WhatsApp</a><button data-x>Cerrar</button></div></dialog>
@@ -212,6 +215,7 @@ dialog form{display:grid;gap:14px}.g2{display:grid;grid-template-columns:1fr 1fr
 
 <script src="config.js"></script>
 <script src="vendor/nube.js"></script>
+<script src="dibujos.js"></script>
 <script src="app-base.js"></script>
 <script>
 {
@@ -289,7 +293,7 @@ $('tabs').innerHTML=NAV.map(n=>`<button data-t="${n[0]}"><svg viewBox="0 0 24 24
 document.querySelectorAll('.mic').forEach(b=>b.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>');
 const inCart=id=>S.cart.find(x=>x.id===id);
 let cs='';
-const FOTO=/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/,foto=p=>FOTO.test(p.f||'')?`<img src="${p.f}" alt="">`:'';
+const FOTO=/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/,foto=p=>FOTO.test(p.f||'')?`<img src="${p.f}" alt="">`:window.DIBUJOS.de(p.n);
 function vender(){
   document.body.classList.toggle('paying',simple&&S.pay&&S.cart.length>0);
   const L=live('products'),f=norm($('find').value);$('find').hidden=L.length<12;$('noprod').hidden=!ok()||L.length>0;
@@ -391,7 +395,7 @@ function comprar(){const d=day(S.sel);
   $('mats').innerHTML=rows('materials',m=>`${m.b?esc(m.b)+' · ':''}${$$(mcost(m))} por ${esc(m.u)} (${qn(m.q)} ${esc(units(m.u,m.q))} a ${$$(m.c)})<br><b>${ok()?stxt(m):''}</b> <button class="link" data-cnt="${esc(m.id)}">Contar</button>`)||'<p class="soft">Todavía no cargaste ninguna.</p>'}
 $('buys').onclick=e=>{const id=e.target.dataset.db,s=S.sel;if(id){put(s,{buys:{[id]:{x:true}}});toast('Compra borrada',()=>put(s,{buys:{[id]:{x:false}}}))}};
 const KIND={products:'prod',materials:'mat',clients:'cli'};
-const rows=(k,sub)=>{const R=x=>`<div class="it"><span><b>${esc(x.n)}</b><br><span class="soft">${sub(x)}</span></span><span class="row nw">${x.on===false?`<button data-r="on" data-k="${k}" data-i="${esc(x.id)}">Recuperar</button>`:`<button data-r="ed" data-k="${k}" data-i="${esc(x.id)}">Editar</button><button data-r="off" data-k="${k}" data-i="${esc(x.id)}">Quitar</button>`}</span></div>`,b=C[k].filter(x=>x.on===false);return live(k).map(R).join('')+(b.length?`<details><summary>Quitados (${b.length})</summary>${b.map(R).join('')}</details>`:'')};
+const rows=(k,sub)=>{const R=x=>`<div class="it">${k==='products'?`<span class="mini">${foto(x)}</span>`:''}<span style="flex:1"><b>${esc(x.n)}</b><br><span class="soft">${sub(x)}</span></span><span class="row nw">${x.on===false?`<button data-r="on" data-k="${k}" data-i="${esc(x.id)}">Recuperar</button>`:`<button data-r="ed" data-k="${k}" data-i="${esc(x.id)}">Editar</button><button data-r="off" data-k="${k}" data-i="${esc(x.id)}">Quitar</button>`}</span></div>`,b=C[k].filter(x=>x.on===false);return live(k).map(R).join('')+(b.length?`<details><summary>Quitados (${b.length})</summary>${b.map(R).join('')}</details>`:'')};
 document.querySelector('main').addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b)return;const{r,k,i}=b.dataset;if(r==='ed')return open(KIND[k],i);const set=v=>db.doc(k+'/'+i).update({on:v}).catch(()=>toast('No se pudo guardar. Probá de nuevo.'));await set(r==='on');if(r==='off')toast('Quitado. Lo ya anotado no cambia.',()=>set(true))});
 
 // ---- encargos, cobros, stock, posnet
@@ -454,6 +458,12 @@ function clientes(){const per=S.per==='d'?'m':S.per,[a,b]=range(S.sel,per),o=sum
   $('clis').innerHTML=L.map(c=>{const s=st[c.id],fav=s&&Object.entries(s.P).sort((x,y)=>y[1]-x[1])[0][0];return`<div class="bar" style="border-bottom:1px solid var(--line)"><div class="row sp nw"><b>${esc(c.n)}</b><b class="num" style="flex:none">${$$(s?.t||0)}</b></div>${c.d?`<p class="soft">${esc(c.d)}</p>`:''}${bal(c.id)>0?`<div class="al" style="margin-block:8px"><b>Te debe ${$$(bal(c.id))}</b><button data-pay="${esc(c.id)}">Cobrar</button></div>`:''}<p class="soft">${s?`${s.v} ${s.v===1?'compra':'compras'}, lleva más ${esc(fav)}`:'Sin compras en este período'}</p>${s?`<i style="width:${s.t/mx*100}%"></i>`:''}<div class="row"><button class="link" data-r="ed" data-k="clients" data-i="${esc(c.id)}">Editar</button>${lastOf(c.id)?`<button class="link" data-rep="${esc(c.id)}">Vender lo de siempre</button>`:''}<button class="link" data-r="off" data-k="clients" data-i="${esc(c.id)}">Quitar</button></div></div>`}).join('')||'<div class="empty"><h3>Anotá a tus clientes</h3><p>Por nombre o por cómo los reconocés. Después elegís el cliente al anotar la venta y acá ves quién gasta más.</p></div>'}
 const usan=m=>live('products').filter(p=>p.r?.some(r=>r.m===m.id));
 function ups(){$('ups').innerHTML=live('materials').filter(m=>m.was&&usan(m).length).map(m=>`<div class="empty" style="margin-bottom:14px"><h3>Subió ${esc(m.n)}: de ${$$(m.was)} a ${$$(mcost(m))} por ${esc(m.u)}</h3><div style="width:100%">${usan(m).map(p=>{const q=p.r.filter(r=>r.m===m.id).reduce((a,r)=>a+r.q,0)/(p.y||1),n=p.p-pcost(p),o=n+q*(mcost(m)-m.was);return`<div class="it"><span><b>${esc(p.n)}</b><br><span class="soft">Te dejaba ${$$(o)}, ahora ${$$(n)}. Para ganar lo mismo: ${$$(p.p+o-n)}</span></span><button data-r="ed" data-k="products" data-i="${esc(p.id)}">Cambiar</button></div>`}).join('')}</div><button data-seen="${esc(m.id)}">Ya lo revisé</button></div>`).join('')}
+function catN(){const n=[...$('clist').querySelectorAll('input')].filter(i=>{const ok=parse(i.value,true)>0;i.closest('.cat').classList.toggle('si',ok);return ok}).length;$('dcat').querySelector('.main').textContent=n?`Cargar ${n} ${n===1?'producto':'productos'}`:'Cargar';return n}
+function catalogo(){if(!ok())return toast('Esperá, todavía cargan los datos');const L=window.DIBUJOS.lista.filter(x=>!live('products').some(p=>norm(p.n)===norm(x.n)));$('clist').innerHTML=L.map((x,i)=>`<div class="cat" data-n="${esc(x.n)}">${window.DIBUJOS.de(x.n)}<div><b>${esc(x.n)}</b><input id="k-${i}" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="$ precio" aria-label="Precio de ${esc(x.n)}"><select aria-label="${esc(x.n)} se vende por">${['unidad','docena','kg','paquete'].map(u=>`<option value="${u}" ${u===x.u?'selected':''}>${u}</option>`).join('')}</select></div></div>`).join('');err('cat','');catN();$('dcat').showModal();$('dcat').scrollTop=0}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cat]'))catalogo()});$('clist').addEventListener('input',catN);
+$('clist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const L=[...$('clist').querySelectorAll('input')];L[L.indexOf(e.target)+1]?.focus()}});
+$('fcat').onsubmit=async e=>{e.preventDefault();const L=[...$('clist').children].map(c=>({n:c.dataset.n,v:c.querySelector('input').value,u:c.querySelector('select').value})).filter(x=>x.v.trim());if(!L.length)return err('cat','Escribí al menos un precio.');const mal=L.find(x=>!(parse(x.v,true)>0));if(mal)return err('cat',`Revisá el precio de ${mal.n}.`);
+  const b=$('dcat').querySelector('.main');b.disabled=true;let k=0;try{for(const x of L){const id=uid(),o={n:x.n,p:parse(x.v,true),u:x.u,y:1,r:[],f:'',on:true,o:Date.now()+k++};await db.doc('products/'+id).set(o);if(!byId('products',id))C.products.push({id,...o})}$('dcat').close();toast(`Listo, ${L.length===1?'1 producto cargado':L.length+' productos cargados'}`)}catch{err('cat','No se pudo guardar todo. Probá de nuevo.')}b.disabled=false;render()};
 function productos(){ups();$('prods').innerHTML=rows('products',p=>{const k=pcost(p);return`${$$(p.p)} por ${esc(p.u)}`+(k?`<br>Te cuesta ${$$(k)}, ${p.p>=k?'te deja':'perdés'} ${$$(Math.abs(p.p-k))} (${Math.round((p.p-k)/p.p*100)} %)`:'')})||'<p class="soft">Todavía no cargaste productos.</p>'}
 
 // ---- formularios
@@ -472,7 +482,8 @@ function open(k,id,pre){
 function bk(){const v=$('bk').value,m=byId('materials',v);$('bnl').hidden=!!m;$('bmat').hidden=v==='g';$('bu').disabled=!!m;if(m){$('bu').value=m.u;$('bb').value=m.b||''}else $('bb').value=''}
 $('bk').onchange=bk;
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]')){d.close();if(d.id==='dask'){ctl?.abort();voice?.stop()}}}));
-function verFoto(){const h=FOTO.test(S.foto);$('pfv').hidden=$('pfx').hidden=!h;if(h)$('pfv').src=S.foto;$('pfb').textContent=h?'Cambiar foto':'Poner foto'}
+function verFoto(){const h=FOTO.test(S.foto);$('pfx').hidden=!h;$('pfv').innerHTML=foto({f:S.foto,n:$('pn').value});$('pfb').textContent=h?'Cambiar foto':'Usar una foto mía'}
+$('pn').addEventListener('input',verFoto);
 $('pfb').onclick=()=>$('pff').click();$('pfx').onclick=()=>{S.foto='';verFoto()};
 $('pff').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),W=320,H=240,k=Math.max(W/b.width,H/b.height),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(b,(W-b.width*k)/2,(H-b.height*k)/2,b.width*k,b.height*k);let u='';for(const q of[.75,.55,.35]){u=c.toDataURL('image/jpeg',q);if(u.length<32000)break}S.foto=u;verFoto()}catch{err('prod','No se pudo leer esa foto. Probá con otra.')}};
 function recs(){$('pyu').textContent=units($('pu').value,2);$('recs').innerHTML=S.rec.map((r,i)=>`<div class="rec" data-i="${i}"><select aria-label="Materia prima">${live('materials').concat(byId('materials',r.m)?.on===false?[byId('materials',r.m)]:[]).map(m=>`<option value="${esc(m.id)}" ${m.id===r.m?'selected':''}>${esc(m.n)}${m.b?' ('+esc(m.b)+')':''}, ${esc(m.u)}</option>`).join('')}</select><input inputmode="text" autocomplete="off" aria-label="Cantidad" placeholder="cant." value="${esc(r.q)}"><button type="button" aria-label="Sacar">×</button></div>`).join('');rc()}
@@ -572,7 +583,7 @@ function count(v){if(v===shown)return;const a=shown,t0=performance.now();shown=v
 function modo(v,save){simple=v;document.body.classList.toggle('simple',v);$('mode').textContent=v?'Ver todo':'Modo simple';cs='';if(v){S.tab='vender';if(S.sel!==now())S.sel=now()}if(save)try{localStorage.setItem('simple',v?'1':'0')}catch{}}
 const guia=()=>{$('dguia').showModal();try{localStorage.setItem('guia','1')}catch{}};$('help').onclick=guia;$('more').onclick=()=>$('mode').click();
 $('mode').onclick=()=>{modo(!simple,true);watch();render();scrollTo({top:0})};
-function rol(){const v=YO.rol==='venta';$('ask').hidden=v;for(const t of['comprar','numeros','productos'])document.querySelector(`#tabs [data-t=${t}]`).hidden=v;$('tabs').style.gridTemplateColumns=v?'repeat(3,1fr)':'';document.querySelectorAll('#noprod button').forEach(b=>b.hidden=v);document.body.classList.toggle('venta',v)}
+function rol(){const v=YO.rol==='venta';$('ask').hidden=v;for(const t of['comprar','numeros','productos'])document.querySelector(`#tabs [data-t=${t}]`).hidden=v;$('tabs').style.gridTemplateColumns=v?'repeat(3,1fr)':'';document.querySelectorAll('#noprod button').forEach(b=>b.hidden=v);$('noprod').querySelector('p').textContent=v?'Pedile a Caleb que cargue los productos.':'Elegí de la lista lo que venden, escribí el precio y ya podés anotar ventas.';document.body.classList.toggle('venta',v)}
 function render(){
   for(const n of NAV){const e=$(n[0]);if(e.hidden!==(S.tab!==n[0]))e.hidden=S.tab!==n[0]}
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===S.tab));document.querySelectorAll('.per button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.per||(S.tab==='clientes'&&S.per==='d'&&b.dataset.p==='m')));
