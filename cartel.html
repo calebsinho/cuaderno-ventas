@@ -17,7 +17,7 @@ function hacer(){const a=$('a').value.trim(),n=$('n').value.trim(),g=$('g').valu
   x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#ffcf33';x.fillRect(0,0,W,270);if(g)txt(g,112,64,700);txt('Pagá por transferencia',g?212:165,88);
   const k=Math.floor(850/N),L=k*N;x.save();x.translate((W-L)/2,290+(850-L)/2);x.scale(k,k);x.fillStyle='#000';x.fill(P);x.restore();
   txt(pago?'Escaneá con la app de tu banco o billetera':'Escaneá con la cámara del celu',1205,60);
-  txt(pago?'Poné el monto y pagá':'Copiá el alias y transferí desde tu app',1272,44,500);
+  txt(pago?'Poné el monto y pagá':'Elegí tu app, pegá el alias y transferí',1272,44,500);
   if(a){x.fillStyle='#f6f2ea';x.beginPath();x.roundRect(70,1320,W-140,n?300:220,36);x.fill();txt('Alias',1385,42,500,'#5f5847');txt(a,1482,92,800,'#1d1a12',W-220);if(n)txt('A nombre de '+n,1568,46,600,'#1d1a12',W-220)}
   txt('Mostranos el comprobante. ¡Gracias!',1692,42,500,'#5f5847');$('i').src=c.toDataURL('image/png')}
 for(const i of['a','n','g'])$(i).oninput=hacer;
