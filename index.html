@@ -367,13 +367,17 @@ function hits(T,list,partial=true){ // busca nombres conocidos en las palabras
   for(const{p,k}of L)for(let i=0;i<T.length;i++){const e=tryAt(i,k);if(e){for(let j=i;j<e;j++)used.add(j);out.push({i,e,p})}}
   if(partial)for(let i=0;i<T.length;i++)if(!used.has(i)&&T[i].length>2&&!(T[i]in NUM)&&!STOP.has(T[i])){const m=L.filter(x=>x.k.includes(stem(T[i])));if(m.length){used.add(i);out.push({i,e:i+1,p:m[0].p,doubt:m.length>1})}}
   out.used=used;return out.sort((a,b)=>a.i-b.i)}
-const numAt=w=>w in NUM?NUM[w]:/^\$?\d[\d.,]*$/.test(w)?parse(w):null;
-function amount(T,a,b,pu){let n=null,u='',g=0;
-  for(let j=a;j<b;j++){const w=T[j],v=numAt(w);if(/^medi[ao]$/.test(w))n=T[j-1]==='y'&&n!=null?n+.5:.5;else if(/^cuartos?$/.test(w))n=T[j-1]==='y'&&n!=null?n+.25:(n??1)*.25;else if(v!=null)n=v;else if(/^docenas?$/.test(w))u='docena';else if(/^(g|gr|grs|gramos?)$/.test(w))g=1}
-  if(pu==='kg'&&g)return(n??0)/1000;if(u&&pu==='unidad')return(n??1)*12;if(!u&&pu==='docena'&&n!=null)return r3(n/12);return n??1}
+const numAt=w=>w in NUM?NUM[w]:w==='mil'?1000:/^\$?\d[\d.,]*$/.test(w)?parse(w,/^\$?\d{1,3}(\.\d{3})+$/.test(w)):null;
+// otras formas de llamar a lo mismo: solo se usan si no hay un producto con ese nombre
+const OTROS=[[/\b(?:pan(?:es)? )?(?:mignon(?:es|s)?|min(?:i|y)?on(?:es|s)?|flautas?|frances(?:es)?)\b/g,'pan',/mignon|minon|flauta|frances/],[/\b(?:medialunas?|vigilantes?)\b/g,'facturas',/medialuna|vigilante/],[/\b(?:sanguches?|sanguchitos?|sandwiches)\b/g,'sandwich',/sanguche/],[/\bbay ?biscuits?\b/g,'vainillas',/biscuit/]];
+const traduce=t=>{let x=norm(t);for(const[r,b,q]of OTROS)if(!live('products').some(p=>q.test(norm(p.n))))x=x.replace(r,b);return x};
+function amount(T,a,b,P){const pu=P.u,plata=n=>n>=100&&P.p>0&&(pu==='kg'||n%P.p===0&&n>P.p)?(pu==='kg'?Math.round(n/P.p*1e5)/1e5:n/P.p):null;let n=null,u='',g=0;
+  for(let j=a;j<b;j++){const w=T[j],v=numAt(w);if(/^medi[ao]$/.test(w))n=T[j-1]==='y'&&n!=null?n+.5:.5;else if(/^cuartos?$/.test(w))n=T[j-1]==='y'&&n!=null?n+.25:(n??1)*.25;else if(w==='mil')n=(n??1)*1000;else if(v!=null)n=T[j-1]==='mil'&&v<1000?n+v:v;else if(/^docenas?$/.test(w))u='docena';else if(/^(g|gr|grs|gramos?)$/.test(w))g=1}
+  if(pu==='kg'&&g)return(n??0)/1000;const m=n!=null&&!u?plata(n):null;if(m)return m;if(u&&pu==='unidad')return(n??1)*12;if(!u&&pu==='docena'&&n!=null)return r3(n/12);return n??1}
 const PAYW=[[/\bfiad[oa]s?\b/,'f'],[/\btransferencias?\b|\btransfiri[oó]\b/,'t'],[/\bcr[eé]dito\b/,'cre'],[/\bqr\b/,'qr'],[/\bd[eé]bito\b|\btarjeta\b|\bposnet\b/,'deb'],[/\befectivo\b/,'e']];
+const limpia=t=>String(t).replace(/(?:^|\s)(?:con|en|por)?\s*(?:tarjeta de\s+)?(?:fiad[oa]s?|transferencias?|cr[eé]dito|d[eé]bito|tarjeta|posnet|qr|efectivo)(?![a-záéíóú])/gi,' ').trim();
 function understand(txt){
-  let pm='',T=words(txt);if(!T.length)return;
+  let pm='';const orig=txt;txt=traduce(txt);let T=words(txt);if(!T.length)return;
   if(/\bpag(o|ó)\b/i.test(norm(txt))){const c=hits(T,live('clients'))[0]?.p,ns=T.map((w,j)=>{const v=/^\$?\d{1,3}(\.\d{3})+$/.test(w)?parse(w,true):numAt(w);return v!=null&&T[j+1]==='mil'?v*1000:v}).filter(v=>v!=null);if(c&&bal(c.id)>0&&!hits(T,live('products')).length){open('pay',c.id,{a:ns.at(-1)});for(const[r,m]of PAYW)if(m!=='f'&&r.test(norm(txt)))$('pm').value=m;return true}}
   for(const[r,m]of PAYW)if(r.test(norm(txt))){pm=pm||m}
   if(pm){txt=txt.replace(/\b(?:con|en|por)?\s*(?:tarjeta de\s+)?(?:fiad[oa]s?|transferencias?|cr[eé]dito|d[eé]bito|tarjeta|posnet|qr|efectivo)(?![a-záéíóú])/gi,' ').trim();T=words(txt)}
@@ -384,10 +388,12 @@ function understand(txt){
     open('buy',null,{m:m?.id,n:cap(nm),q,c,u:T.some(w=>/^litros?$/.test(w))?'litro':T.some(w=>/^(kilos?|kg)$/.test(w))?'kg':'unidad',mat:q>0});return true}
   const H=hits(T,live('products')),cl=hits(T.map((w,j)=>H.used.has(j)?'~':w),live('clients'))[0]?.p;
   if(!H.length)return false;let a=0;const F=S.cart.length?S.cart:null;
-  for(const h of H){const q=amount(T,a,h.i,h.p.u);a=h.e;const c=inCart(h.p.id);if(c)c.q=F?r3(c.q+q):q;else S.cart.push({id:h.p.id,q})}
-  if(pm)S.m=pm;S.newc='';if(cl)S.cli=cl.id;else{const m=String(txt).trim().match(/(?:^|\s)(?:a|para)\s+(?:la\s+|el\s+)?([a-záéíóúñ]{3,}(?:\s[a-záéíóúñ]+){0,2})\.?$/i);if(m&&!hits(words(m[1]),live('products')).length)S.newc=cap(m[1])}
+  H.forEach((h,ix)=>{const hay=T.slice(a,h.i).some(w=>numAt(w)!=null||/^(medi[ao]|cuartos?|docenas?)$/.test(w)),sig=H[ix+1]?H[ix+1].i:T.length;let fin=h.e,q;
+    if(!hay){let j=h.e;while(j<sig&&/^(por|de|a|\$|son)$/.test(T[j]))j++;let k=j;while(k<sig&&(numAt(T[k])!=null||/^(pesos|kilos?|kg|gramos?|g|gr|medi[ao]|cuartos?|docenas?)$/.test(T[k])))k++;if(k>j&&(!H[ix+1]||T[k]==='y'||/pesos|kilos?|kg|gramos?/.test(T[k-1])||T.slice(j,k).some(w=>numAt(w)>=100))){q=amount(T,j,k,h.p);fin=k}}
+    q??=amount(T,a,h.i,h.p);a=fin;const c=inCart(h.p.id);if(c)c.q=F?r3(c.q+q):q;else S.cart.push({id:h.p.id,q})});
+  if(pm)S.m=pm;S.newc='';if(cl)S.cli=cl.id;else{const m=limpia(orig).match(/(?:^|\s)(?:a|para)\s+(?:la\s+|el\s+)?([a-záéíóúñ]{3,}(?:\s[a-záéíóúñ]+){0,2})\.?$/i);if(m&&!hits(words(m[1]),live('products')).length)S.newc=cap(m[1])}
   cs='';S.pay=true;render();$('cart').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});toast(H.some(h=>h.doubt)?'Revisá el producto: hay más de uno parecido':'Revisá y tocá Anotar venta');return true}
-function doSay(){const t=$('say').value;if(!t.trim())return;if(!ok())return toast('Esperá, todavía cargan los datos');const r=understand(t);$('sayai').hidden=r!==false||!ai;if(r)$('say').value='';else toast('No reconocí ningún producto en esa frase')}
+function doSay(){const t=$('say').value;if(!t.trim())return;if(!ok())return toast('Esperá, todavía cargan los datos');if(!live('products').length)return toast(YO.rol==='venta'?'Todavía no hay productos cargados. Avisale a Caleb.':'Primero cargá los productos de la carta');const r=understand(t);$('sayai').hidden=r!==false||!ai;if(r)$('say').value='';else toast(`No encontré "${t.trim().slice(0,40)}". Probá tocando el dibujo.`)}
 $('sayf').onsubmit=e=>{e.preventDefault();doSay()};
 const AIERR=c=>({not_granted:'No diste permiso para usar la IA.',rate_limited:'Llegaste al límite de uso por ahora. Probá más tarde.',session_expired:'Tenés que volver a iniciar sesión.'})[c]||'La IA no pudo responder. Probá de nuevo.';
 $('sayai').onclick=async()=>{const b=$('sayai');b.disabled=true;b.textContent='Pensando…';
@@ -589,7 +595,7 @@ function count(v){if(v===shown)return;const a=shown,t0=performance.now();shown=v
 function modo(v,save){simple=v;document.body.classList.toggle('simple',v);$('mode').textContent=v?'Ver todo':'Modo simple';cs='';if(v){S.tab='vender';if(S.sel!==now())S.sel=now()}if(save)try{localStorage.setItem('simple',v?'1':'0')}catch{}}
 const guia=()=>{$('dguia').showModal();try{localStorage.setItem('guia','1')}catch{}};$('help').onclick=guia;$('more').onclick=()=>$('mode').click();
 $('mode').onclick=()=>{modo(!simple,true);watch();render();scrollTo({top:0})};
-function rol(){const v=YO.rol==='venta';$('ask').hidden=v;for(const t of['comprar','numeros','productos'])document.querySelector(`#tabs [data-t=${t}]`).hidden=v;$('tabs').style.gridTemplateColumns=v?'repeat(3,1fr)':'';document.querySelectorAll('#noprod button').forEach(b=>b.hidden=v);$('noprod').querySelector('p').textContent=v?'Pedile a Caleb que cargue los productos.':'Ya están listos con dibujo y precio, sacados de la carta online. Tocá, revisalos y cargalos.';document.body.classList.toggle('venta',v)}
+function rol(){const v=YO.rol==='venta';$('ask').hidden=v;for(const t of['comprar','numeros','productos'])document.querySelector(`#tabs [data-t=${t}]`).hidden=v;$('tabs').style.gridTemplateColumns=v?'repeat(3,1fr)':'';document.querySelectorAll('#noprod button').forEach(b=>b.hidden=v);$('noprod').querySelector('p').textContent=v?'Todavía no hay productos cargados. Avisale a Caleb.':'Ya están listos con dibujo y precio, sacados de la carta online. Tocá, revisalos y cargalos.';document.body.classList.toggle('venta',v)}
 function render(){
   for(const n of NAV){const e=$(n[0]);if(e.hidden!==(S.tab!==n[0]))e.hidden=S.tab!==n[0]}
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===S.tab));document.querySelectorAll('.per button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.per||(S.tab==='clientes'&&S.per==='d'&&b.dataset.p==='m')));
