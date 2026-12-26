@@ -12,7 +12,6 @@ window.FIREBASE = {
 // rol "todo": ve y edita todo. rol "venta": vende, anota encargos y cobra fiado.
 window.PERSONAS = {
   caleb:   { nombre: 'Caleb',   rol: 'todo' },
-  hermana: { nombre: 'Hermana', rol: 'todo' },
-  mama:    { nombre: 'Mamá',    rol: 'venta' },
+  micaela: { nombre: 'Micaela', rol: 'todo' },
   sandra:  { nombre: 'Sandra',  rol: 'venta' }
 };
