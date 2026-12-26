@@ -13,5 +13,6 @@ window.FIREBASE = {
 window.PERSONAS = {
   caleb:   { nombre: 'Caleb',   rol: 'todo' },
   hermana: { nombre: 'Hermana', rol: 'todo' },
-  mama:    { nombre: 'Mamá',    rol: 'venta' }
+  mama:    { nombre: 'Mamá',    rol: 'venta' },
+  sandra:  { nombre: 'Sandra',  rol: 'venta' }
 };

@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function usuario() { return request.auth != null ? request.auth.token.email : ''; }
     function todo() { return usuario() in ['caleb@cuaderno.example.com', 'hermana@cuaderno.example.com']; }
-    function venta() { return usuario() in ['mama@cuaderno.example.com']; }
+    function venta() { return usuario() in ['mama@cuaderno.example.com', 'sandra@cuaderno.example.com']; }
     function alguien() { return todo() || venta(); }
 
     // Lo que se anota todos los días: lo pueden escribir todos los de la lista.
