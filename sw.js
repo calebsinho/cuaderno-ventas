@@ -1,5 +1,5 @@
 // Guarda la app en el celu para que abra sin internet. Con internet siempre trae la última versión.
-const C='cuaderno-9',A=['./','index.html','config.js','dibujos.js','vendor/nube.js','manifest.webmanifest','icons/192.png'];
+const C='cuaderno-10',A=['./','index.html','config.js','dibujos.js','vendor/nube.js','manifest.webmanifest','icons/192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),f=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(e.request.method!=='GET'||(u.origin!==location.origin&&!f))return;
